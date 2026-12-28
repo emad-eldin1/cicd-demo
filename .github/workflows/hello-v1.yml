@@ -1,0 +1,18 @@
+name: Hello World
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  basher-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Hello, Rashid !"
+
+      - name: Multi-line script
+        run: |
+          echo "Today is: $(date)"
+          echo "I am running on: $(hostname)"
+          whoami
