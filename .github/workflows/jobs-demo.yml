@@ -35,7 +35,8 @@ jobs:
       - name: Run lint
         run: |
           echo "Running lint..."
-          sleep 3
+          echo "Found a problem!"
+          exit 1
 
   deploy:
     needs: [unit-tests, lint]
@@ -43,3 +44,17 @@ jobs:
     steps:
       - name: Deploy
         run: echo "Deploying..."
+
+  notify:
+    needs: [unit-tests, lint, deploy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report results
+        run: |
+          echo "unit-tests: ${{ needs.unit-tests.result }}"
+          echo "lint:       ${{ needs.lint.result }}"
+          echo "deploy:     ${{ needs.deploy.result }}"
+      - name: Only if something failed
+        if: contains(needs.*.result, 'failure')
+        run: echo "Something failed - send an alert to the team!" 
