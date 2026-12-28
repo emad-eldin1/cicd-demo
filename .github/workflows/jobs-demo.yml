@@ -1,0 +1,45 @@
+name: Jobs Demo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/jobs-demo.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: |
+          echo "Building the app..."
+          echo "build output" > build.txt
+          ls -la
+          sleep 5
+
+  unit-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Is build.txt here?
+        run: ls -la
+      - name: Run unit tests
+        run: |
+          echo "Running unit tests..."
+          sleep 5
+
+  lint:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run lint
+        run: |
+          echo "Running lint..."
+          sleep 3
+
+  deploy:
+    needs: [unit-tests, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: echo "Deploying..."
