@@ -1,0 +1,45 @@
+name: Manual Run with Inputs
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Who should we greet?"
+        required: true
+        default: "Students"
+        type: string
+      environment:
+        description: "Target environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+      dry_run:
+        description: "Dry run only?"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the inputs
+        env:
+          NAME: ${{ inputs.name }}
+          TARGET_ENV: ${{ inputs.environment }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          echo "Hello $NAME!"
+          echo "Environment: $TARGET_ENV"
+          echo "Dry run: $DRY_RUN"
+
+      - name: Only for production
+        if: inputs.environment == 'production'
+        run: echo "Production selected - be careful!"
+
+      - name: Only when dry_run is false
+        if: ${{ !inputs.dry_run }}
+        run: echo "This is a REAL run"
